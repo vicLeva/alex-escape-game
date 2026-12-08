@@ -18,6 +18,7 @@ Site statique (HTML/CSS/JS, sans dépendances), publié via GitHub Pages.
 - **Indices** : `"22": ["indice 1", "indice 2"]`. Ils sont révélés un par un et comptent dans le score.
 - **Cassettes** : `auDepart: true` = disponible dès le début, sinon débloquée par un cadenas (`debloque`).
 - **Machines** : pour l'instant, le type `envers` (lecture d'une bande à l'endroit ou à l'envers).
+- **Easter eggs** : `easterEggs.mots` = mots qui, tapés dans n'importe quel cadenas, affichent `messageArlecchino` sans pénalité.
 
 ## Règles
 

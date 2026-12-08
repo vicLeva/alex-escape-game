@@ -99,6 +99,12 @@
     const carte = normCarte($("#code-carte").value);
     const saisie = norm($("#code-valeur").value);
     const zone = $("#code-resultat");
+    const oeuf = C.easterEggs;
+    if (oeuf && oeuf.mots.some((m) => norm(m) === saisie)) {
+      son("ok");
+      zone.innerHTML = msg("info", oeuf.messageArlecchino);
+      return;
+    }
     const cad = C.codes[carte];
     if (!cad) { zone.innerHTML = msg("neutre", `Aucun cadenas sur la carte ${esc(carte)}.`); return; }
     if (norm(cad.code) === saisie) return resoudre(carte, cad, zone);

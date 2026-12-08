@@ -41,7 +41,16 @@ window.CONFIG = {
   codes: {
     "22": { code: "1790",    message: "Facture vérifiée. Prenez la carte <b>31</b>.", debloque: ["razito"] },
     "48": { code: "MASSIMO", message: "Studio localisé ! Prenez la carte <b>50</b>.", debloque: ["massimo"] },
-    "99": { code: "0000",    message: "Arlecchino est démasqué…", fin: true },
+    "99": { code: "GARANZIA", message: "Le véritable « A. » est enfin identifié…", fin: true },
+  },
+
+  // Easter eggs : mot tapé dans N'IMPORTE QUEL cadenas → message, sans pénalité
+  // (casse, accents et espaces ignorés)
+  easterEggs: {
+    messageArlecchino: `🎭 <b>Arlecchino ?</b> Allons, Madame Allanore… Un peu trop évident, non ?
+      Le coupable a toujours eu quelques longueurs d'avance sur nous.
+      Même Jules aurait cherché plus loin. <i>(Aucune pénalité : la PARMIGIANI a de l'humour.)</i>`,
+    mots: ["ARLECCHINO", "ARLECHINO", "ARLECCHINNO", "ARLEQUIN", "ARLEKINO", "HARLEQUIN"],
   },
 
   // Indices : n° de carte → liste d'indices, révélés un par un
@@ -61,7 +70,8 @@ window.CONFIG = {
   // Message de l'écran final (HTML autorisé)
   messageFin: `
     <p>Bravo, Alexandra. L'affaire AMORE est close.</p>
-    <p>Le coupable, <b>Arlecchino</b>, a été formellement identifié…</p>
-    <p class="grand">Retournez-vous. 🎭</p>
+    <p>Le coupable n'était pas Arlecchino, mais <b>Garanzia</b>, une âme diabolique,
+    rongée de vices et de ressentiments.</p>
+    <p class="grand">🎭</p>
   `,
 };
