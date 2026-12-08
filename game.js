@@ -1,0 +1,263 @@
+(() => {
+  "use strict";
+  const C = window.CONFIG;
+  const CLE = "amore-etat-v1";
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+
+  // ---------- Remise à zéro : ajouter ?reset à l'adresse ----------
+  if (new URLSearchParams(location.search).has("reset")) {
+    localStorage.removeItem(CLE);
+    history.replaceState(null, "", location.pathname);
+  }
+
+  // ---------- État (sauvegardé : un rechargement ne perd rien) ----------
+  const etatInitial = () => ({
+    debut: null, fin: null, penalites: 0, erreurs: 0,
+    resolus: [], indicesVus: {},
+    cassettes: Object.keys(C.cassettes).filter((k) => C.cassettes[k].auDepart),
+  });
+  let etat;
+  try { etat = JSON.parse(localStorage.getItem(CLE)) || etatInitial(); }
+  catch { etat = etatInitial(); }
+  const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
+
+  // ---------- Utilitaires ----------
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\s+/g, "");
+  const normCarte = (s) => String(s || "").trim().toUpperCase().replace(/^0+(?=.)/, "");
+  const msg = (type, html) => `<div class="msg msg-${type}">${html}</div>`;
+  const deux = (n) => String(n).padStart(2, "0");
+  const fmtMs = (ms) => {
+    const s = Math.floor(Math.abs(ms) / 1000);
+    return (ms < 0 ? "+" : "") + deux(Math.floor(s / 60)) + ":" + deux(s % 60);
+  };
+  const fmtS = (t) => Math.floor(t / 60) + ":" + deux(Math.floor(t % 60));
+
+  function toast(texte) {
+    const t = $("#toast");
+    t.textContent = texte;
+    t.classList.remove("cache");
+    clearTimeout(toast.h);
+    toast.h = setTimeout(() => t.classList.add("cache"), 2500);
+  }
+
+  // ---------- Sons ----------
+  let actx;
+  function son(type) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.connect(g); g.connect(actx.destination);
+      if (type === "ok") {
+        o.type = "triangle";
+        o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + 0.12); o.frequency.setValueAtTime(784, t + 0.24);
+      } else {
+        o.type = "sawtooth"; o.frequency.setValueAtTime(130, t);
+      }
+      g.gain.setValueAtTime(0.15, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+      o.start(t); o.stop(t + 0.65);
+    } catch { /* pas de son, tant pis */ }
+  }
+
+  // ---------- Écrans & chrono ----------
+  const afficher = (id) => $$(".ecran").forEach((e) => e.classList.toggle("cache", e.id !== id));
+  const restantMs = () => C.dureeMinutes * 60000 - ((etat.fin || Date.now()) - etat.debut) - etat.penalites * 60000;
+
+  function tick() {
+    const r = restantMs(), el = $("#chrono");
+    el.textContent = fmtMs(r);
+    el.classList.toggle("depasse", r < 0);
+    el.classList.toggle("urgent", r >= 0 && r < 5 * 60000);
+  }
+  setInterval(() => { if (etat.debut && !etat.fin) tick(); }, 250);
+
+  $("#date-jour").textContent = new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  $("#texte-intro").innerHTML = C.intro;
+  $("#btn-commencer").onclick = () => {
+    etat.debut = Date.now(); sauver();
+    afficher("ecran-jeu"); tick();
+  };
+
+  // ---------- Menu ----------
+  let arreterMachine = () => {};
+  function ouvrirPanneau(nom) {
+    $$(".panneau").forEach((p) => p.classList.toggle("cache", p.id !== "panneau-" + nom));
+    $$(".menu button").forEach((b) => b.classList.toggle("actif", b.dataset.panneau === nom));
+    arreterMachine();
+    if (nom !== "cassettes") audio.pause();
+    if (nom === "cassettes") rendreCassettes();
+    const champ = $(`#panneau-${nom} input`);
+    if (champ && matchMedia("(pointer:fine)").matches) champ.focus();
+  }
+  $$(".menu button").forEach((b) => (b.onclick = () => ouvrirPanneau(b.dataset.panneau)));
+
+  // ---------- Codes ----------
+  $("#form-code").onsubmit = (e) => {
+    e.preventDefault();
+    const carte = normCarte($("#code-carte").value);
+    const saisie = norm($("#code-valeur").value);
+    const zone = $("#code-resultat");
+    const cad = C.codes[carte];
+    if (!cad) { zone.innerHTML = msg("neutre", `Aucun cadenas sur la carte ${esc(carte)}.`); return; }
+    if (norm(cad.code) === saisie) return resoudre(carte, cad, zone);
+    etat.penalites += C.penaliteMinutes; etat.erreurs++; sauver();
+    son("ko"); tick();
+    $("#chrono").classList.remove("penalite"); void $("#chrono").offsetWidth; $("#chrono").classList.add("penalite");
+    zone.innerHTML = msg("erreur", `Code erroné. Pénalité : −${C.penaliteMinutes} minutes.`);
+  };
+
+  function resoudre(carte, cad, zone) {
+    const nouvelles = [];
+    if (!etat.resolus.includes(carte)) {
+      etat.resolus.push(carte);
+      (cad.debloque || []).forEach((k) => { if (!etat.cassettes.includes(k)) { etat.cassettes.push(k); nouvelles.push(k); } });
+      sauver(); son("ok");
+    }
+    zone.innerHTML = msg("succes", cad.message || "Code correct !")
+      + nouvelles.map((k) => msg("info", `📼 Nouvelle pièce à conviction : <b>${esc(C.cassettes[k].titre)}</b>`)).join("");
+    $("#code-valeur").value = "";
+    if (cad.fin) {
+      if (!etat.fin) { etat.fin = Date.now(); sauver(); }
+      setTimeout(finir, 2500);
+    }
+  }
+
+  // ---------- Indices ----------
+  $("#form-indice").onsubmit = (e) => { e.preventDefault(); rendreIndices(normCarte($("#indice-carte").value)); };
+
+  function rendreIndices(carte) {
+    const liste = C.indices[carte], zone = $("#indice-resultat");
+    if (!liste) { zone.innerHTML = msg("neutre", `Aucun indice pour la carte ${esc(carte)}.`); return; }
+    const vus = etat.indicesVus[carte] || 0;
+    let h = `<p class="petit">Carte ${esc(carte)} — ${liste.length} indice${liste.length > 1 ? "s" : ""} disponible${liste.length > 1 ? "s" : ""}</p>`;
+    liste.forEach((t, i) => {
+      if (i < vus) h += `<div class="indice"><b>Indice ${i + 1}</b> — ${t}</div>`;
+      else if (i === vus) h += `<button class="btn" id="btn-reveler">Révéler l'indice ${i + 1}</button>`;
+    });
+    zone.innerHTML = h;
+    const b = $("#btn-reveler");
+    if (b) b.onclick = () => { etat.indicesVus[carte] = vus + 1; sauver(); rendreIndices(carte); };
+  }
+
+  // ---------- Machines ----------
+  $("#form-machine").onsubmit = (e) => {
+    e.preventDefault();
+    arreterMachine();
+    const carte = normCarte($("#machine-carte").value);
+    const m = C.machines[carte], zone = $("#machine-resultat");
+    if (!m || !MACHINES[m.type]) { zone.innerHTML = msg("neutre", `Aucune machine sur la carte ${esc(carte)}.`); return; }
+    MACHINES[m.type](zone, m);
+  };
+
+  const MACHINES = {
+    // Lecteur de bande : à l'endroit ou à l'envers
+    envers(zone, m) {
+      zone.innerHTML = `
+        <div class="machine">
+          <p class="machine-titre">${esc(m.titre || "Magnétophone")}</p>
+          <p>${m.texte || ""}</p>
+          <div class="commandes">
+            <button data-sens="1" title="Lecture">▶</button>
+            <button data-sens="-1" title="Lecture inversée">◀</button>
+            <button data-stop title="Stop">⏹</button>
+          </div>
+          <p class="msg-discret etat-machine"></p>
+        </div>`;
+      const etatEl = zone.querySelector(".etat-machine");
+      let ctx, endroit, envers, src;
+      async function charger() {
+        if (endroit) return;
+        etatEl.textContent = "Chargement de la bande…";
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const r = await fetch(m.fichier);
+        if (!r.ok) throw new Error("absent");
+        endroit = await ctx.decodeAudioData(await r.arrayBuffer());
+        envers = ctx.createBuffer(endroit.numberOfChannels, endroit.length, endroit.sampleRate);
+        for (let c = 0; c < endroit.numberOfChannels; c++) envers.copyToChannel(endroit.getChannelData(c).slice().reverse(), c);
+        etatEl.textContent = "";
+      }
+      const stop = () => { if (src) { src.onended = null; try { src.stop(); } catch {} src = null; } etatEl.textContent = ""; };
+      arreterMachine = stop;
+      zone.querySelectorAll("[data-sens]").forEach((b) => (b.onclick = async () => {
+        try { await charger(); } catch { etatEl.textContent = "Bande illisible…"; return; }
+        stop();
+        src = ctx.createBufferSource();
+        src.buffer = b.dataset.sens === "1" ? endroit : envers;
+        src.connect(ctx.destination);
+        src.onended = () => (etatEl.textContent = "");
+        src.start();
+        etatEl.textContent = b.dataset.sens === "1" ? "Lecture…" : "Lecture inversée…";
+      }));
+      zone.querySelector("[data-stop]").onclick = stop;
+    },
+  };
+
+  // ---------- Cassettes ----------
+  const audio = new Audio();
+  audio.preload = "metadata";
+  let courante = null;
+
+  function rendreCassettes() {
+    $("#liste-cassettes").innerHTML = Object.entries(C.cassettes).map(([id, k]) => {
+      const ok = etat.cassettes.includes(id);
+      return `<li><button class="cassette ${ok ? "" : "verrou"} ${id === courante ? "actif" : ""}" data-id="${id}" ${ok ? "" : "disabled"}>
+        <span class="etiquette">${ok ? esc(k.titre) : "Sous scellés"}</span>
+        <span class="petit">${ok ? esc(k.sousTitre || "") : "🔒"}</span></button></li>`;
+    }).join("");
+    $$("#liste-cassettes button:not([disabled])").forEach((b) => (b.onclick = () => chargerCassette(b.dataset.id)));
+  }
+
+  function chargerCassette(id) {
+    if (courante === id) return;
+    courante = id;
+    const k = C.cassettes[id];
+    audio.src = k.fichier;
+    $("#lecteur").classList.remove("cache");
+    $("#lecteur-titre").textContent = k.titre + (k.sousTitre ? " — " + k.sousTitre : "");
+    $("#lecteur-erreur").textContent = "";
+    majCompteur(); rendreCassettes();
+  }
+
+  function majCompteur() {
+    const t = audio.currentTime || 0, d = audio.duration || 0;
+    $("#compteur").textContent = fmtS(t);
+    $("#barre-k7").value = d ? (t / d) * 100 : 0;
+  }
+  audio.ontimeupdate = majCompteur;
+  audio.onloadedmetadata = majCompteur;
+  audio.onerror = () => { if (courante) $("#lecteur-erreur").textContent = "Bande vierge… (enregistrement manquant)"; };
+  audio.onplay = () => { $("#k7").classList.add("tourne"); $("#btn-lecture").textContent = "⏸"; };
+  audio.onpause = audio.onended = () => { $("#k7").classList.remove("tourne"); $("#btn-lecture").textContent = "▶"; };
+
+  $("#barre-k7").oninput = (e) => { if (audio.duration) audio.currentTime = (e.target.value / 100) * audio.duration; };
+  $$("[data-k7]").forEach((b) => (b.onclick = () => {
+    const a = b.dataset.k7;
+    if (a === "lecture") audio.paused ? audio.play().catch(() => {}) : audio.pause();
+    if (a === "recul") audio.currentTime = Math.max(0, audio.currentTime - 5);
+    if (a === "avance") audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5);
+    if (a === "stop") { audio.pause(); audio.currentTime = 0; }
+    majCompteur();
+  }));
+
+  // ---------- Fin ----------
+  function finir() {
+    audio.pause(); arreterMachine();
+    const r = restantMs();
+    const nbIndices = Object.values(etat.indicesVus).reduce((a, b) => a + b, 0);
+    let etoiles = 5 - (r < 0 ? 2 : 0) - Math.floor(nbIndices / 3) - Math.floor(etat.erreurs / 3);
+    etoiles = Math.max(1, Math.min(5, etoiles));
+    $("#fin-temps").textContent = r >= 0 ? fmtMs(r) + " restantes" : "Dépassé de " + fmtMs(r).slice(1);
+    $("#fin-indices").textContent = nbIndices;
+    $("#fin-erreurs").textContent = etat.erreurs;
+    $("#fin-etoiles").textContent = "★".repeat(etoiles) + "☆".repeat(5 - etoiles);
+    $("#fin-message").innerHTML = C.messageFin;
+    afficher("ecran-fin");
+  }
+
+  // ---------- Démarrage ----------
+  if (etat.fin) finir();
+  else if (etat.debut) { afficher("ecran-jeu"); tick(); }
+  else afficher("ecran-intro");
+})();

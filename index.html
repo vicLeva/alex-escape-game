@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARMIGIANI — Fascicolo AMORE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- ============ INTRO ============ -->
+  <section id="ecran-intro" class="ecran cache">
+    <div class="feuille">
+      <div class="entete">
+        <div class="logo">PARMIGIANI</div>
+        <div class="tricolore"><i></i><i></i><i></i></div>
+        <div class="sous-logo">Puissante Armée Régionale Militaire Italienne Groupée d'Investigation Armée Nouvellement Inclusive</div>
+      </div>
+      <div class="tampon">Confidenziale</div>
+      <p class="ref">Venezia, <span id="date-jour"></span> — Rif. AMORE/04</p>
+      <h1>Ordine di missione</h1>
+      <div id="texte-intro" class="texte"></div>
+      <button id="btn-commencer" class="btn-principal">Ouvrir le dossier AMORE</button>
+    </div>
+  </section>
+
+  <!-- ============ JEU ============ -->
+  <section id="ecran-jeu" class="ecran cache">
+    <header class="barre">
+      <div class="barre-titre">Fascicolo <b>AMORE</b></div>
+      <div id="chrono" class="chrono">--:--</div>
+    </header>
+
+    <nav class="menu">
+      <button data-panneau="code"><span class="ico">🔒</span><span>Code</span></button>
+      <button data-panneau="machine"><span class="ico">⚙️</span><span>Machine</span></button>
+      <button data-panneau="indice"><span class="ico">💡</span><span>Indice</span></button>
+      <button data-panneau="cassettes"><span class="ico">📼</span><span>Cassettes</span></button>
+    </nav>
+
+    <div id="panneau-accueil" class="feuille panneau">
+      <h2>Bureau de l'enquêtrice</h2>
+      <p>Utilisez le menu ci-dessus :</p>
+      <ul class="aide">
+        <li><b>🔒 Code</b> : une carte porte un cadenas ? Entrez son numéro et le code. <em>Attention, chaque erreur coûte du temps.</em></li>
+        <li><b>⚙️ Machine</b> : une carte porte un engrenage ? Entrez son numéro pour l'actionner.</li>
+        <li><b>💡 Indice</b> : bloquée sur une carte ? Entrez son numéro.</li>
+        <li><b>📼 Cassettes</b> : écoutez les pièces à conviction.</li>
+      </ul>
+    </div>
+
+    <div id="panneau-code" class="feuille panneau cache">
+      <h2>Cadenas</h2>
+      <form id="form-code" autocomplete="off">
+        <label class="champ">N° de carte<input id="code-carte" inputmode="numeric" maxlength="4" required></label>
+        <label class="champ">Code<input id="code-valeur" maxlength="20" required></label>
+        <button class="btn-principal">Essayer</button>
+      </form>
+      <div id="code-resultat"></div>
+    </div>
+
+    <div id="panneau-machine" class="feuille panneau cache">
+      <h2>Machine</h2>
+      <form id="form-machine" autocomplete="off">
+        <label class="champ">N° de carte<input id="machine-carte" inputmode="numeric" maxlength="4" required></label>
+        <button class="btn-principal">Actionner</button>
+      </form>
+      <div id="machine-resultat"></div>
+    </div>
+
+    <div id="panneau-indice" class="feuille panneau cache">
+      <h2>Indices</h2>
+      <form id="form-indice" autocomplete="off">
+        <label class="champ">N° de carte<input id="indice-carte" inputmode="numeric" maxlength="4" required></label>
+        <button class="btn-principal">Consulter</button>
+      </form>
+      <div id="indice-resultat"></div>
+    </div>
+
+    <div id="panneau-cassettes" class="feuille panneau cache">
+      <h2>Pièces à conviction</h2>
+      <ul id="liste-cassettes" class="liste-cassettes"></ul>
+
+      <div id="lecteur" class="lecteur cache">
+        <div id="k7" class="k7">
+          <div class="k7-etiquette" id="lecteur-titre"></div>
+          <div class="k7-fenetre"><span class="bobine"></span><span class="bobine"></span></div>
+        </div>
+        <div class="compteur-ligne">
+          <span id="compteur" class="compteur">0:00</span>
+          <input id="barre-k7" type="range" min="0" max="100" step="0.1" value="0">
+        </div>
+        <div class="commandes">
+          <button data-k7="stop" title="Rembobiner">⏮</button>
+          <button data-k7="recul" title="−5 s">⏪</button>
+          <button data-k7="lecture" id="btn-lecture" title="Lecture / pause">▶</button>
+          <button data-k7="avance" title="+5 s">⏩</button>
+        </div>
+        <p id="lecteur-erreur" class="msg-discret"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIN ============ -->
+  <section id="ecran-fin" class="ecran cache">
+    <div class="feuille">
+      <div class="entete">
+        <div class="logo">PARMIGIANI</div>
+        <div class="tricolore"><i></i><i></i><i></i></div>
+      </div>
+      <div class="tampon tampon-fin">Caso chiuso</div>
+      <h1>Rapport final</h1>
+      <table class="rapport">
+        <tr><th>Temps</th><td id="fin-temps"></td></tr>
+        <tr><th>Indices consultés</th><td id="fin-indices"></td></tr>
+        <tr><th>Erreurs</th><td id="fin-erreurs"></td></tr>
+        <tr><th>Évaluation</th><td id="fin-etoiles" class="etoiles"></td></tr>
+      </table>
+      <div id="fin-message" class="texte"></div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast cache"></div>
+</main>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
