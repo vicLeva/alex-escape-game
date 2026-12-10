@@ -255,3 +255,12 @@ form .btn-principal { flex-basis: 100%; }
   .roue { --roue: min(82vw, 320px); grid-row: 1; grid-column: 1 / -1; justify-self: center; }
   .epilogue .grand { font-size: 1.6rem; }
 }
+
+/* ---------- Machine vidéo ---------- */
+.ecran-video { display: block; width: 100%; max-height: 60vh; margin: 12px auto 0; background: #000; border: 6px solid #2a1f16; border-radius: 6px; }
+
+/* ---------- Carte de visite (écrin de la carte 52) ---------- */
+.carte-visite { display: flex; gap: 12px; align-items: center; margin: 12px auto; max-width: 340px; padding: 10px; background: #fbf6ea; border: 1px solid var(--encre-douce); box-shadow: 0 4px 10px rgba(0, 0, 0, .25); transform: rotate(-1.5deg); text-align: left; }
+.cv-facade { flex: none; width: 96px; height: 120px; background: var(--papier-fonce) center/cover; border: 1px solid var(--encre-douce); display: grid; place-items: center; font-size: .7rem; text-align: center; color: var(--encre-douce); padding: 4px; }
+.cv-texte { font-size: .85rem; letter-spacing: .05em; }
+#lecteur-fin { margin-top: 8px; }

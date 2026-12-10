@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const C = window.CONFIG;
-  const CLE = "amore-etat-v1";
+  const CLE = "amore-etat-v2";
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -14,7 +14,7 @@
   // ---------- État (sauvegardé : un rechargement ne perd rien) ----------
   const etatInitial = () => ({
     debut: null, fin: null, penalites: 0, erreurs: 0,
-    resolus: [], indicesVus: {}, cesar: false, epilogueVu: false,
+    resolus: [], indicesVus: {}, cesar: false, epilogueVu: false, ecoutes: [],
     cassettes: Object.keys(C.cassettes).filter((k) => C.cassettes[k].auDepart),
   });
   let etat;
@@ -148,6 +148,20 @@
   };
 
   const MACHINES = {
+    // Téléviseur : lit une vidéo
+    video(zone, m) {
+      zone.innerHTML = `
+        <div class="machine">
+          <p class="machine-titre">${esc(m.titre || "Téléviseur")}</p>
+          <p>${m.texte || ""}</p>
+          <video class="ecran-video" controls playsinline preload="metadata" src="${m.fichier}"></video>
+          <p class="msg-discret etat-machine"></p>
+        </div>`;
+      const v = zone.querySelector("video");
+      v.onerror = () => (zone.querySelector(".etat-machine").textContent = "Signal perdu… (vidéo manquante)");
+      arreterMachine = () => v.pause();
+    },
+
     // Lecteur de bande : à l'endroit ou à l'envers
     envers(zone, m) {
       zone.innerHTML = `
@@ -213,6 +227,7 @@
     $("#lecteur").classList.remove("cache");
     $("#lecteur-titre").textContent = k.titre + (k.sousTitre ? " — " + k.sousTitre : "");
     $("#lecteur-erreur").textContent = "";
+    rendreFinCassette();
     majCompteur(); rendreCassettes();
   }
 
@@ -225,7 +240,16 @@
   audio.onloadedmetadata = majCompteur;
   audio.onerror = () => { if (courante) $("#lecteur-erreur").textContent = "Bande vierge… (enregistrement manquant)"; };
   audio.onplay = () => { $("#k7").classList.add("tourne"); $("#btn-lecture").textContent = "⏸"; };
-  audio.onpause = audio.onended = () => { $("#k7").classList.remove("tourne"); $("#btn-lecture").textContent = "▶"; };
+  audio.onpause = () => { $("#k7").classList.remove("tourne"); $("#btn-lecture").textContent = "▶"; };
+  audio.onended = () => {
+    audio.onpause();
+    if (courante && !etat.ecoutes.includes(courante)) { etat.ecoutes.push(courante); sauver(); }
+    rendreFinCassette();
+  };
+  function rendreFinCassette() {
+    const k = C.cassettes[courante];
+    $("#lecteur-fin").innerHTML = k && k.aLaFin && etat.ecoutes.includes(courante) ? msg("info", k.aLaFin) : "";
+  }
 
   $("#barre-k7").oninput = (e) => { if (audio.duration) audio.currentTime = (e.target.value / 100) * audio.duration; };
   $$("[data-k7]").forEach((b) => (b.onclick = () => {

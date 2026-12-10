@@ -9,15 +9,17 @@ Site statique (HTML/CSS/JS, sans dépendances), publié via GitHub Pages.
 | Fichier | Rôle |
 |---|---|
 | `data.js` | **Tout le contenu du jeu** : codes, indices, cassettes, machines, outil César, intro et épilogue |
-| `audio/` | Les enregistrements (WAV ou MP3). Les fichiers actuels sont des voix de synthèse provisoires |
+| `audio/` | Les enregistrements (WAV ou MP3). Les fichiers actuels sont des voix de synthèse provisoires (`studio.wav` est enregistré à l'envers) |
+| `video/` | La vidéo d'Arlecchino (`arlecchino.mp4`, à ajouter) |
+| `images/` | Images affichées par l'app, ex. `facade-studio.jpg` pour la carte de visite (à ajouter) |
 | `index.html`, `game.js`, `style.css` | Le moteur et l'habillage |
 
 ## Ajouter du contenu (`data.js`)
 
-- **Cadenas** : `"22": { code: "1790", message: "…", debloque: ["razito"] }`. Majuscules, accents et espaces sont ignorés dans la saisie. Mettre `fin: true` sur le code final.
-- **Indices** : `"22": ["indice 1", "indice 2"]`. Ils sont révélés un par un et comptent dans le score.
-- **Cassettes** : `auDepart: true` = disponible dès le début, sinon débloquée par un cadenas (`debloque`).
-- **Machines** : pour l'instant, le type `envers` (lecture d'une bande à l'endroit ou à l'envers).
+- **Cadenas** : `"66": { code: "5442", message: "…", debloque: ["massimo"] }`. Majuscules, accents et espaces sont ignorés dans la saisie. Mettre `fin: true` sur le code final.
+- **Indices** : `"28": ["indice 1", "indice 2"]`. Ils sont révélés un par un et comptent dans le score.
+- **Cassettes** : `auDepart: true` = disponible dès le début, sinon débloquée par un cadenas (`debloque`). `aLaFin` = message affiché une fois la bande écoutée jusqu'au bout.
+- **Machines** : type `envers` (lecture d'une bande à l'endroit ou à l'envers) et type `video` (téléviseur qui lit une vidéo).
 - **Outil scellé (roue de César)** : `cesar.motDePasse` et `cesar.texte`. Visible dès le début sous le nom « Scellé », il se déverrouille avec le mot de passe (pas de pénalité en cas d'erreur).
 - **Épilogue** : `epilogue`, une liste de paragraphes écrits lettre par lettre après le code final (`style` : `italique`, `grand`). Le rapport final s'affiche ensuite.
 
