@@ -15,6 +15,7 @@
   const etatInitial = () => ({
     debut: null, fin: null, penalites: 0, erreurs: 0,
     resolus: [], indicesVus: {}, cesar: false, epilogueVu: false, ecoutes: [],
+    pause: null, pauseTotal: 0,
     cassettes: Object.keys(C.cassettes).filter((k) => C.cassettes[k].auDepart),
   });
   let etat;
@@ -58,7 +59,9 @@
 
   // ---------- Écrans & chrono ----------
   const afficher = (id) => $$(".ecran").forEach((e) => e.classList.toggle("cache", e.id !== id));
-  const restantMs = () => C.dureeMinutes * 60000 - ((etat.fin || Date.now()) - etat.debut) - etat.penalites * 60000;
+  const restantMs = () => C.dureeMinutes * 60000
+    - ((etat.fin || etat.pause || Date.now()) - etat.debut - etat.pauseTotal)
+    - etat.penalites * 60000;
 
   function tick() {
     const r = restantMs(), el = $("#chrono");
@@ -66,7 +69,7 @@
     el.classList.toggle("depasse", r < 0);
     el.classList.toggle("urgent", r >= 0 && r < 5 * 60000);
   }
-  setInterval(() => { if (etat.debut && !etat.fin) tick(); }, 250);
+  setInterval(() => { if (etat.debut && !etat.fin && !etat.pause) tick(); }, 250);
 
   $("#date-jour").textContent = new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
   $("#texte-intro").innerHTML = C.intro;
@@ -74,6 +77,57 @@
     etat.debut = Date.now(); sauver();
     afficher("ecran-jeu"); tick();
   };
+
+  // ---------- Fenêtre (lettre, pause, remise à zéro) ----------
+  let fermable = true;
+  function ouvrirModale(html, boutons, peutFermer = true) {
+    fermable = peutFermer;
+    $("#modale-contenu").innerHTML = html;
+    const zone = $("#modale-boutons");
+    zone.innerHTML = "";
+    boutons.forEach((b) => {
+      const el = document.createElement("button");
+      el.className = b.classe || "btn-principal";
+      el.textContent = b.texte;
+      el.onclick = b.action;
+      zone.appendChild(el);
+    });
+    $("#modale").classList.remove("cache");
+  }
+  const fermerModale = () => $("#modale").classList.add("cache");
+  $("#modale").onclick = (e) => { if (e.target.id === "modale" && fermable) fermerModale(); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && fermable) fermerModale(); });
+
+  // Relire l'ordre de mission
+  $("#btn-lettre").onclick = () => ouvrirModale(
+    `<h2>Ordine di missione</h2><div class="texte">${C.intro}</div>`,
+    [{ texte: "Fermer", action: fermerModale }]);
+
+  // Pause : le chrono est figé tant que la fenêtre est ouverte
+  function afficherPause() {
+    audio.pause(); arreterMachine();
+    ouvrirModale(
+      `<div class="sceau">⏸</div><h2 class="centre">Enquête en pause</h2>
+       <p class="centre">Le chrono est arrêté. Prenez un café, les indices ne s'envoleront pas.</p>`,
+      [{ texte: "Reprendre l'enquête", action: reprendre }], false);
+  }
+  function reprendre() {
+    if (etat.pause) { etat.pauseTotal += Date.now() - etat.pause; etat.pause = null; sauver(); }
+    fermerModale(); tick();
+  }
+  $("#btn-pause").onclick = () => {
+    if (etat.fin || etat.pause) return;
+    etat.pause = Date.now(); sauver(); tick();
+    afficherPause();
+  };
+
+  // Remise à zéro, avec confirmation
+  $("#btn-reset").onclick = () => ouvrirModale(
+    `<h2>Tout recommencer ?</h2>
+     <p>Le chrono, les codes trouvés, les indices consultés, les cassettes débloquées… tout sera effacé.
+     L'enquête reprendra depuis le tout début.</p>`,
+    [{ texte: "Annuler", classe: "btn", action: fermerModale },
+     { texte: "Tout effacer", classe: "btn-principal danger", action: () => { localStorage.removeItem(CLE); location.href = location.pathname; } }]);
 
   // ---------- Menu ----------
   let arreterMachine = () => {};
@@ -375,6 +429,6 @@
   // ---------- Démarrage ----------
   rendreScelle();
   if (etat.fin) finir();
-  else if (etat.debut) { afficher("ecran-jeu"); tick(); }
+  else if (etat.debut) { afficher("ecran-jeu"); tick(); if (etat.pause) afficherPause(); }
   else afficher("ecran-intro");
 })();

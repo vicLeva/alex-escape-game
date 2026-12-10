@@ -35,15 +35,22 @@
   <section id="ecran-jeu" class="ecran cache">
     <header class="barre">
       <div class="barre-titre">Fascicolo <b>AMORE</b></div>
-      <div id="chrono" class="chrono">--:--</div>
+      <div class="barre-droite">
+        <div class="outils">
+          <button id="btn-lettre" title="Relire l'ordre de mission" aria-label="Relire l'ordre de mission">📜</button>
+          <button id="btn-pause" title="Mettre le chrono en pause" aria-label="Mettre le chrono en pause">⏸</button>
+          <button id="btn-reset" title="Tout recommencer" aria-label="Tout recommencer">↺</button>
+        </div>
+        <div id="chrono" class="chrono">--:--</div>
+      </div>
     </header>
 
     <nav class="menu">
       <button data-panneau="code"><span class="ico">🔒</span><span>Code</span></button>
       <button data-panneau="machine"><span class="ico">⚙️</span><span>Machine</span></button>
-      <button data-panneau="indice"><span class="ico">💡</span><span>Indice</span></button>
       <button data-panneau="cassettes"><span class="ico">📼</span><span>Cassettes</span></button>
       <button data-panneau="scelle"><span class="ico" id="ico-scelle">🔐</span><span id="nom-scelle">Scellé</span></button>
+      <button data-panneau="indice"><span class="ico">💡</span><span>Indice</span></button>
     </nav>
 
     <div id="panneau-accueil" class="feuille panneau">
@@ -53,9 +60,10 @@
         <li><b>🔒 Code</b> : une carte porte un cadenas ? Entrez son numéro et le code. <em>Attention, chaque erreur coûte du temps.</em></li>
         <li><b>⚙️ Machine</b> : une carte porte un engrenage ? Entrez son numéro pour l'actionner.</li>
         <li><b>➕ Objets rouge et bleu</b> : additionnez leurs numéros et prenez la carte correspondante, si elle existe.</li>
-        <li><b>💡 Indice</b> : bloquée sur une carte ? Entrez son numéro.</li>
         <li><b>📼 Cassettes</b> : écoutez les pièces à conviction.</li>
         <li><b>🔐 Scellé</b> : un outil protégé par un mot de passe. Il vous servira le moment venu.</li>
+        <li><b>💡 Indice</b> : bloquée sur une carte ? Entrez son numéro.</li>
+        <li><b>📜 ⏸ ↺</b> (en haut) : relire l'ordre de mission, mettre le chrono en pause, tout recommencer.</li>
       </ul>
     </div>
 
@@ -173,6 +181,14 @@
     </div>
   </section>
 </main>
+
+<!-- Fenêtre (lettre, pause, remise à zéro) -->
+<div id="modale" class="modale cache" role="dialog" aria-modal="true">
+  <div class="modale-boite feuille">
+    <div id="modale-contenu"></div>
+    <div id="modale-boutons" class="modale-boutons"></div>
+  </div>
+</div>
 
 <script src="data.js"></script>
 <script src="game.js"></script>

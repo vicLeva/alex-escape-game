@@ -264,3 +264,38 @@ form .btn-principal { flex-basis: 100%; }
 .cv-facade { flex: none; width: 96px; height: 120px; background: var(--papier-fonce) center/cover; border: 1px solid var(--encre-douce); display: grid; place-items: center; font-size: .7rem; text-align: center; color: var(--encre-douce); padding: 4px; }
 .cv-texte { font-size: .85rem; letter-spacing: .05em; }
 #lecteur-fin { margin-top: 8px; }
+
+/* ---------- Boutons du haut : lettre, pause, remise à zéro ---------- */
+.barre-droite { display: flex; align-items: center; gap: 14px; }
+.outils { display: flex; gap: 6px; }
+.outils button {
+  width: 34px; height: 34px; padding: 0;
+  border: 1px solid rgba(241, 228, 198, .35); border-radius: 50%;
+  background: transparent; color: var(--papier);
+  font-size: 1rem; line-height: 1; cursor: pointer;
+  display: grid; place-items: center;
+}
+.outils button:hover { background: rgba(241, 228, 198, .12); border-color: var(--or); }
+
+/* ---------- Fenêtre ---------- */
+.modale {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 6vh 14px; overflow-y: auto;
+  background: rgba(20, 12, 6, .78);
+  backdrop-filter: blur(2px);
+}
+.modale.cache { display: none; }
+.modale-boite { width: 100%; max-width: 620px; margin-top: 0; }
+.modale-boutons { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 18px; }
+.modale-boutons button { width: auto; min-width: 140px; margin: 0; font-size: 1rem; }
+.danger { background: var(--rouge) !important; }
+
+@media (max-width: 520px) {
+  .barre { padding: 8px 10px; }
+  .barre-titre { font-size: .95rem; }
+  .barre-droite { gap: 8px; }
+  .outils { gap: 4px; }
+  .outils button { width: 30px; height: 30px; font-size: .9rem; }
+  .modale-boutons button { flex: 1; min-width: 0; }
+}

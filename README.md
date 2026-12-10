@@ -28,7 +28,9 @@ Site statique (HTML/CSS/JS, sans dépendances), publié via GitHub Pages.
 - Chrono de 60 min (`dureeMinutes`). Chaque code erroné coûte 3 min (`penaliteMinutes`).
 - Après la fin du temps, le chrono continue en dépassement (`+mm:ss`).
 - La progression est sauvegardée dans le navigateur : on peut recharger la page sans rien perdre.
-- **Remise à zéro** : ajouter `?reset` à la fin de l'adresse.
+- **Remise à zéro** : bouton ↺ en haut (avec confirmation), ou ajouter `?reset` à la fin de l'adresse.
+- **Pause** : bouton ⏸ en haut. Le chrono est figé tant que la fenêtre de pause est ouverte (même après un rechargement).
+- **Ordre de mission** : bouton 📜 en haut pour relire la lettre du début.
 
 ## Tester en local
 
