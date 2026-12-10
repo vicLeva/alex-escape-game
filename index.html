@@ -40,6 +40,7 @@
       <button data-panneau="machine"><span class="ico">⚙️</span><span>Machine</span></button>
       <button data-panneau="indice"><span class="ico">💡</span><span>Indice</span></button>
       <button data-panneau="cassettes"><span class="ico">📼</span><span>Cassettes</span></button>
+      <button data-panneau="scelle"><span class="ico" id="ico-scelle">🔐</span><span id="nom-scelle">Scellé</span></button>
     </nav>
 
     <div id="panneau-accueil" class="feuille panneau">
@@ -50,6 +51,7 @@
         <li><b>⚙️ Machine</b> : une carte porte un engrenage ? Entrez son numéro pour l'actionner.</li>
         <li><b>💡 Indice</b> : bloquée sur une carte ? Entrez son numéro.</li>
         <li><b>📼 Cassettes</b> : écoutez les pièces à conviction.</li>
+        <li><b>🔐 Scellé</b> : un outil protégé par un mot de passe. Il vous servira le moment venu.</li>
       </ul>
     </div>
 
@@ -103,11 +105,54 @@
         <p id="lecteur-erreur" class="msg-discret"></p>
       </div>
     </div>
+
+    <!-- Outil scellé : la roue de César -->
+    <div id="panneau-scelle" class="feuille panneau cache">
+      <div id="scelle-verrou">
+        <h2>Archivio sigillato</h2>
+        <div class="sceau">🔐</div>
+        <p class="centre">Cet outil est sous scellés. Un mot de passe est nécessaire.</p>
+        <form id="form-scelle" autocomplete="off">
+          <label class="champ">Mot de passe<input id="scelle-mdp" maxlength="20" required></label>
+          <button class="btn-principal">Briser le sceau</button>
+        </form>
+        <div id="scelle-resultat"></div>
+      </div>
+
+      <div id="cesar" class="cache">
+        <h2>La roue de César</h2>
+        <div id="cesar-texte" class="texte encadre"></div>
+
+        <label class="champ champ-seul">Lettres à déchiffrer
+          <input id="cesar-lettres" maxlength="10" autocomplete="off" spellcheck="false" placeholder="ABC…">
+        </label>
+
+        <div class="roue-zone">
+          <button class="roue-fleche" data-pas="-1" title="Tourner dans l'autre sens">◀</button>
+          <div id="roue" class="roue" title="Cliquez pour tourner la roue">
+            <div class="repere"></div>
+            <div id="anneau-ext" class="anneau anneau-ext"></div>
+            <div id="anneau-int" class="anneau anneau-int"></div>
+            <div class="roue-centre">
+              <div id="roue-mot" class="roue-mot"></div>
+              <div id="roue-decalage" class="roue-decalage"></div>
+            </div>
+          </div>
+          <button class="roue-fleche" data-pas="1" title="Tourner">▶</button>
+        </div>
+        <p class="legende">Anneau extérieur : lettres chiffrées · anneau intérieur : lettres déchiffrées.<br>Cliquez sur la roue pour la faire tourner.</p>
+      </div>
+    </div>
   </section>
 
   <!-- ============ FIN ============ -->
   <section id="ecran-fin" class="ecran cache">
-    <div class="feuille">
+    <div class="feuille epilogue-feuille">
+      <div id="epilogue" class="epilogue"></div>
+      <button id="btn-passer" class="lien-discret">Passer ›</button>
+    </div>
+
+    <div id="rapport" class="feuille cache apparition">
       <div class="entete">
         <div class="logo">PARMIGIANI</div>
         <div class="tricolore"><i></i><i></i><i></i></div>
@@ -120,11 +165,8 @@
         <tr><th>Erreurs</th><td id="fin-erreurs"></td></tr>
         <tr><th>Évaluation</th><td id="fin-etoiles" class="etoiles"></td></tr>
       </table>
-      <div id="fin-message" class="texte"></div>
     </div>
   </section>
-
-  <div id="toast" class="toast cache"></div>
 </main>
 
 <script src="data.js"></script>

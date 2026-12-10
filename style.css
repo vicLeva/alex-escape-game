@@ -92,7 +92,7 @@ button { font-family: inherit; cursor: pointer; }
 @keyframes flash { 0%, 50% { color: #ff4040; transform: scale(1.15); } 100% { transform: scale(1); } }
 
 /* ---------- Menu ---------- */
-.menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+.menu { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
 .menu button {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   background: var(--papier-fonce); color: var(--encre);
@@ -176,8 +176,82 @@ form .btn-principal { flex-basis: 100%; }
 @media (max-width: 520px) {
   #app { padding: 10px 8px 30px; }
   .feuille { padding: 22px 16px; }
-  .menu { grid-template-columns: repeat(2, 1fr); }
+  .menu { gap: 5px; }
+  .menu button { font-size: .68rem; padding: 8px 2px; }
+  .menu .ico { font-size: 1.35rem; }
   .tampon { top: 100px; right: 6px; font-size: .85rem; }
   .chrono { font-size: 1.7rem; }
   .ref { margin-top: 52px; }
+}
+
+/* ---------- Outil scellé / roue de César ---------- */
+.sceau { font-size: 3.5rem; text-align: center; margin: 6px 0; }
+.centre { text-align: center; }
+.encadre { border: 1px dashed var(--encre-douce); padding: 2px 14px; background: rgba(255, 255, 255, .25); }
+.champ-seul { margin-top: 16px; }
+.apparition { animation: apparait .7s ease-out; }
+@keyframes apparait { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.roue-zone { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; }
+.roue {
+  --roue: min(70vw, 320px);
+  position: relative; flex: none;
+  width: var(--roue); height: var(--roue);
+  border-radius: 50%; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle closest-side,
+    var(--papier) 0 44%, #3a2a1c 44% 45%,
+    #dcc697 45% 62%, #3a2a1c 62% 64%,
+    #8a6a2f 64% 97%, #3a2a1c 97%);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .4);
+}
+.anneau { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.anneau span {
+  position: absolute; left: 50%; top: 50%;
+  width: 1.4em; height: 1.4em; margin: -.7em 0 0 -.7em;
+  text-align: center; line-height: 1.4em;
+  transform: rotate(calc(var(--i) * 360deg / 26)) translateY(var(--r));
+}
+.anneau-ext { --r: calc(var(--roue) * -.41); color: var(--papier); font-size: calc(var(--roue) * .05); }
+.anneau-ext span.allume { color: #ffd76a; text-shadow: 0 0 6px #ffcc33; }
+.anneau-int {
+  --r: calc(var(--roue) * -.265); color: var(--encre); font-size: calc(var(--roue) * .046);
+  transition: transform .5s cubic-bezier(.3, 1.4, .5, 1);
+}
+.repere {
+  position: absolute; left: 50%; top: 1%; z-index: 2; pointer-events: none;
+  width: calc(var(--roue) * .085); height: calc(var(--roue) * .29);
+  transform: translateX(-50%);
+  border: 2px solid var(--rouge); border-radius: 8px; background: rgba(158, 27, 27, .14);
+}
+.roue-centre {
+  position: absolute; inset: 28%; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.roue-mot { font-size: calc(var(--roue) * .068); letter-spacing: .1em; color: var(--encre); white-space: nowrap; }
+.roue-mot.long { font-size: calc(var(--roue) * .05); }
+.roue-mot.flou { animation: net .35s ease-out; }
+@keyframes net { from { filter: blur(4px); opacity: .3; } to { filter: none; opacity: 1; } }
+.roue-decalage { font-size: calc(var(--roue) * .038); color: var(--encre-douce); margin-top: 4px; }
+.roue-fleche {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: none;
+  background: var(--papier-fonce); box-shadow: 0 3px 0 #9b8459; font-size: 1rem;
+}
+.roue-fleche:active { transform: translateY(2px); box-shadow: none; }
+.legende { text-align: center; font-size: .8rem; color: var(--encre-douce); margin-top: 12px; }
+
+/* ---------- Épilogue ---------- */
+.epilogue-feuille { min-height: 60vh; }
+.epilogue p { font-size: 1.15rem; margin: 0 0 1em; }
+.epilogue p:empty { margin: 0; }
+.epilogue .italique { font-style: italic; }
+.epilogue .grand { font-family: "Playfair Display", serif; font-size: 2rem; text-align: center; letter-spacing: .15em; }
+.en-cours::after { content: "▌"; animation: clignote 1s steps(1) infinite; }
+@keyframes clignote { 50% { opacity: 0; } }
+.lien-discret { display: block; margin-left: auto; background: none; border: none; color: var(--encre-douce); font-size: .9rem; text-decoration: underline; }
+
+@media (max-width: 520px) {
+  .roue-zone { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 12px 40px; }
+  .roue { --roue: min(82vw, 320px); grid-row: 1; grid-column: 1 / -1; justify-self: center; }
+  .epilogue .grand { font-size: 1.6rem; }
 }

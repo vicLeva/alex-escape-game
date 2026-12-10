@@ -21,7 +21,7 @@ window.CONFIG = {
     <b>AMORE</b> <small>(Affaire de Meurtres hOrribles Récidivante et Exténuante)</small>.</p>
     <p>Notre dernier enquêteur, Razito <span class="censure">XXXXXXX</span>, a abandonné
     l'affaire. Nous sommes en possession des <b>4 cassettes</b> : ce sera votre point de départ.</p>
-    <p class="signature">— Il Comandante</p>
+    <p class="signature">— La Presidentessa</p>
   `,
 
   // Cassettes : auDepart = disponible dès le début, sinon débloquée par un code
@@ -41,16 +41,7 @@ window.CONFIG = {
   codes: {
     "22": { code: "1790",    message: "Facture vérifiée. Prenez la carte <b>31</b>.", debloque: ["razito"] },
     "48": { code: "MASSIMO", message: "Studio localisé ! Prenez la carte <b>50</b>.", debloque: ["massimo"] },
-    "99": { code: "GARANZIA", message: "Le véritable « A. » est enfin identifié…", fin: true },
-  },
-
-  // Easter eggs : mot tapé dans N'IMPORTE QUEL cadenas → message, sans pénalité
-  // (casse, accents et espaces ignorés)
-  easterEggs: {
-    messageArlecchino: `🎭 <b>Arlecchino ?</b> Allons, Madame Allanore… Un peu trop évident, non ?
-      Le coupable a toujours eu quelques longueurs d'avance sur nous.
-      Même Jules aurait cherché plus loin. <i>(Aucune pénalité : la PARMIGIANI a de l'humour.)</i>`,
-    mots: ["ARLECCHINO", "ARLECHINO", "ARLECCHINNO", "ARLEQUIN", "ARLEKINO", "HARLEQUIN"],
+    "99": { code: "GARANZA", message: "Les lettres sont formelles…", fin: true },
   },
 
   // Indices : n° de carte → liste d'indices, révélés un par un
@@ -67,11 +58,29 @@ window.CONFIG = {
             fichier: "audio/k3.wav" },
   },
 
-  // Message de l'écran final (HTML autorisé)
-  messageFin: `
-    <p>Bravo, Alexandra. L'affaire AMORE est close.</p>
-    <p>Le coupable n'était pas Arlecchino, mais <b>Garanzia</b>, une âme diabolique,
-    rongée de vices et de ressentiments.</p>
-    <p class="grand">🎭</p>
-  `,
+  // Outil scellé : la roue de César
+  cesar: {
+    motDePasse: "CESAR",   // donné par le mot fléché
+    texte: `
+      <p><b>Le chiffre de César</b></p>
+      <p>Pour protéger ses messages militaires, Jules César remplaçait chaque lettre par
+      celle qui se trouve quelques rangs plus loin dans l'alphabet. Avec un décalage de 3,
+      A devient D, B devient E… et Z revient à C.</p>
+      <p>Pour déchiffrer, il suffit de décaler dans l'autre sens. Encore faut-il connaître
+      le décalage… Faites tourner la roue.</p>
+    `,
+  },
+
+  // Épilogue : s'écrit lettre par lettre après le code final
+  //   style : "italique", "grand" (combinables)
+  epilogue: [
+    { texte: "Quartier général de la PARMIGIANI, 23 h 47.", style: "italique" },
+    { texte: "Toute l'équipe de la PARMIGIANI est réunie autour de la table. Au bout, La Presidentessa sourit, sûre d'elle." },
+    { texte: "Vous posez les sept lettres, une à une. Vous les décalez. Le silence se fait." },
+    { texte: "G. A. R. A. N. Z. A.", style: "grand" },
+    { texte: "Une chaise tombe. La Presidentessa a déjà bondi vers la porte. Vous vous lancez à sa poursuite : les calli, un pont, un deuxième pont, les pigeons de San Marco qui s'envolent sur votre passage…" },
+    { texte: "Vous la retrouvez enfin, recroquevillée au coin de la boulangerie la plus proche, en pleurs, un sandwich encore tiède à la main." },
+    { texte: "L'affaire AMORE est close." },
+    { texte: "Fine.", style: "grand italique" },
+  ],
 };

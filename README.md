@@ -8,7 +8,7 @@ Site statique (HTML/CSS/JS, sans dépendances), publié via GitHub Pages.
 
 | Fichier | Rôle |
 |---|---|
-| `data.js` | **Tout le contenu du jeu** : codes, indices, cassettes, machines, textes d'intro et de fin |
+| `data.js` | **Tout le contenu du jeu** : codes, indices, cassettes, machines, outil César, intro et épilogue |
 | `audio/` | Les enregistrements (WAV ou MP3). Les fichiers actuels sont des voix de synthèse provisoires |
 | `index.html`, `game.js`, `style.css` | Le moteur et l'habillage |
 
@@ -18,7 +18,8 @@ Site statique (HTML/CSS/JS, sans dépendances), publié via GitHub Pages.
 - **Indices** : `"22": ["indice 1", "indice 2"]`. Ils sont révélés un par un et comptent dans le score.
 - **Cassettes** : `auDepart: true` = disponible dès le début, sinon débloquée par un cadenas (`debloque`).
 - **Machines** : pour l'instant, le type `envers` (lecture d'une bande à l'endroit ou à l'envers).
-- **Easter eggs** : `easterEggs.mots` = mots qui, tapés dans n'importe quel cadenas, affichent `messageArlecchino` sans pénalité.
+- **Outil scellé (roue de César)** : `cesar.motDePasse` et `cesar.texte`. Visible dès le début sous le nom « Scellé », il se déverrouille avec le mot de passe (pas de pénalité en cas d'erreur).
+- **Épilogue** : `epilogue`, une liste de paragraphes écrits lettre par lettre après le code final (`style` : `italique`, `grand`). Le rapport final s'affiche ensuite.
 
 ## Règles
 

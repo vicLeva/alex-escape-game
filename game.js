@@ -14,11 +14,11 @@
   // ---------- État (sauvegardé : un rechargement ne perd rien) ----------
   const etatInitial = () => ({
     debut: null, fin: null, penalites: 0, erreurs: 0,
-    resolus: [], indicesVus: {},
+    resolus: [], indicesVus: {}, cesar: false, epilogueVu: false,
     cassettes: Object.keys(C.cassettes).filter((k) => C.cassettes[k].auDepart),
   });
   let etat;
-  try { etat = JSON.parse(localStorage.getItem(CLE)) || etatInitial(); }
+  try { etat = Object.assign(etatInitial(), JSON.parse(localStorage.getItem(CLE)) || {}); }
   catch { etat = etatInitial(); }
   const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
 
@@ -34,14 +34,6 @@
   };
   const fmtS = (t) => Math.floor(t / 60) + ":" + deux(Math.floor(t % 60));
 
-  function toast(texte) {
-    const t = $("#toast");
-    t.textContent = texte;
-    t.classList.remove("cache");
-    clearTimeout(toast.h);
-    toast.h = setTimeout(() => t.classList.add("cache"), 2500);
-  }
-
   // ---------- Sons ----------
   let actx;
   function son(type) {
@@ -49,15 +41,18 @@
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
       o.connect(g); g.connect(actx.destination);
+      let duree = 0.6, volume = 0.15;
       if (type === "ok") {
         o.type = "triangle";
         o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + 0.12); o.frequency.setValueAtTime(784, t + 0.24);
+      } else if (type === "clic") {
+        o.type = "square"; o.frequency.setValueAtTime(1800, t); duree = 0.04; volume = 0.05;
       } else {
         o.type = "sawtooth"; o.frequency.setValueAtTime(130, t);
       }
-      g.gain.setValueAtTime(0.15, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
-      o.start(t); o.stop(t + 0.65);
+      g.gain.setValueAtTime(volume, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + duree);
+      o.start(t); o.stop(t + duree + 0.05);
     } catch { /* pas de son, tant pis */ }
   }
 
@@ -88,7 +83,8 @@
     arreterMachine();
     if (nom !== "cassettes") audio.pause();
     if (nom === "cassettes") rendreCassettes();
-    const champ = $(`#panneau-${nom} input`);
+    if (nom === "scelle") rendreScelle();
+    const champ = $$(`#panneau-${nom} input`).find((x) => x.offsetParent);
     if (champ && matchMedia("(pointer:fine)").matches) champ.focus();
   }
   $$(".menu button").forEach((b) => (b.onclick = () => ouvrirPanneau(b.dataset.panneau)));
@@ -99,12 +95,6 @@
     const carte = normCarte($("#code-carte").value);
     const saisie = norm($("#code-valeur").value);
     const zone = $("#code-resultat");
-    const oeuf = C.easterEggs;
-    if (oeuf && oeuf.mots.some((m) => norm(m) === saisie)) {
-      son("ok");
-      zone.innerHTML = msg("info", oeuf.messageArlecchino);
-      return;
-    }
     const cad = C.codes[carte];
     if (!cad) { zone.innerHTML = msg("neutre", `Aucun cadenas sur la carte ${esc(carte)}.`); return; }
     if (norm(cad.code) === saisie) return resoudre(carte, cad, zone);
@@ -247,7 +237,61 @@
     majCompteur();
   }));
 
-  // ---------- Fin ----------
+  // ---------- Outil scellé : la roue de César ----------
+  const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let crans = 0; // nombre de crans tournés (cumulé, pour une rotation fluide)
+
+  function rendreScelle() {
+    $("#scelle-verrou").classList.toggle("cache", etat.cesar);
+    $("#cesar").classList.toggle("cache", !etat.cesar);
+    $("#ico-scelle").textContent = etat.cesar ? "🏛️" : "🔐";
+    $("#nom-scelle").textContent = etat.cesar ? "César" : "Scellé";
+    if (etat.cesar) majRoue();
+  }
+
+  $("#form-scelle").onsubmit = (e) => {
+    e.preventDefault();
+    if (norm($("#scelle-mdp").value) === norm(C.cesar.motDePasse)) {
+      etat.cesar = true; sauver(); son("ok");
+      rendreScelle();
+      $("#cesar").classList.add("apparition");
+    } else {
+      son("ko");
+      $("#scelle-resultat").innerHTML = msg("erreur", "Le sceau résiste. Mot de passe incorrect.");
+    }
+  };
+
+  $("#cesar-texte").innerHTML = C.cesar.texte;
+  const anneau = (el) => (el.innerHTML = [...ALPHA].map((l, i) => `<span style="--i:${i}">${l}</span>`).join(""));
+  anneau($("#anneau-ext"));
+  anneau($("#anneau-int"));
+
+  const lettres = () => norm($("#cesar-lettres").value).replace(/[^A-Z]/g, "");
+  const decaler = (mot, k) => [...mot].map((l) => ALPHA[(ALPHA.indexOf(l) - k + 26) % 26]).join("");
+
+  function majRoue() {
+    const k = ((crans % 26) + 26) % 26;
+    const mot = lettres();
+    $("#anneau-int").style.transform = `rotate(${crans * (360 / 26)}deg)`;
+    $("#roue-mot").textContent = mot ? decaler(mot, k) : "· · ·";
+    $("#roue-mot").classList.toggle("long", mot.length > 7);
+    $("#roue-decalage").textContent = `décalage : ${k}`;
+    $$("#anneau-ext span").forEach((s) => s.classList.toggle("allume", mot.includes(s.textContent)));
+  }
+
+  function tourner(pas) {
+    crans += pas;
+    son("clic");
+    majRoue();
+    const m = $("#roue-mot");
+    m.classList.remove("flou"); void m.offsetWidth; m.classList.add("flou");
+  }
+
+  $("#cesar-lettres").oninput = (e) => { e.target.value = lettres(); majRoue(); };
+  $("#roue").onclick = () => tourner(1);
+  $$(".roue-fleche").forEach((b) => (b.onclick = () => tourner(Number(b.dataset.pas))));
+
+  // ---------- Fin : épilogue puis rapport ----------
   function finir() {
     audio.pause(); arreterMachine();
     const r = restantMs();
@@ -258,11 +302,54 @@
     $("#fin-indices").textContent = nbIndices;
     $("#fin-erreurs").textContent = etat.erreurs;
     $("#fin-etoiles").textContent = "★".repeat(etoiles) + "☆".repeat(5 - etoiles);
-    $("#fin-message").innerHTML = C.messageFin;
     afficher("ecran-fin");
+    ecrireEpilogue(etat.epilogueVu);
+  }
+
+  function ecrireEpilogue(instantane) {
+    const zone = $("#epilogue");
+    zone.innerHTML = "";
+    const paras = C.epilogue.map((p) => {
+      const el = document.createElement("p");
+      if (p.style) el.className = p.style;
+      zone.appendChild(el);
+      return { el, texte: p.texte };
+    });
+    let minuteur, termine = false;
+
+    const terminer = () => {
+      if (termine) return;
+      termine = true;
+      clearTimeout(minuteur);
+      paras.forEach((p) => { p.el.textContent = p.texte; p.el.classList.remove("en-cours"); });
+      $("#btn-passer").classList.add("cache");
+      $("#rapport").classList.remove("cache");
+      if (!etat.epilogueVu) { etat.epilogueVu = true; sauver(); }
+    };
+    $("#btn-passer").onclick = terminer;
+    if (instantane) return terminer();
+
+    let i = 0, j = 0;
+    const suivant = () => {
+      if (i >= paras.length) return terminer();
+      const p = paras[i];
+      if (j < p.texte.length) {
+        j++;
+        p.el.textContent = p.texte.slice(0, j);
+        p.el.classList.add("en-cours");
+        const c = p.texte[j - 1];
+        minuteur = setTimeout(suivant, ".…!?".includes(c) ? 260 : p.el.classList.contains("grand") ? 140 : 32);
+      } else {
+        p.el.classList.remove("en-cours");
+        i++; j = 0;
+        minuteur = setTimeout(suivant, 800);
+      }
+    };
+    minuteur = setTimeout(suivant, 600);
   }
 
   // ---------- Démarrage ----------
+  rendreScelle();
   if (etat.fin) finir();
   else if (etat.debut) { afficher("ecran-jeu"); tick(); }
   else afficher("ecran-intro");
