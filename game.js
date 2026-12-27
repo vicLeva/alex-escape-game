@@ -338,21 +338,26 @@
           </div>
           <div class="deposition cache"></div>
           <div class="arrete-video cache"><video class="ecran-video" controls playsinline></video>
-            <p class="msg-discret etat-machine"></p></div>
+            <p class="msg-discret etat-machine"></p>
+            <button class="btn-page fermer-video">✕ Fermer la vidéo</button></div>
         </div>`;
       const video = zone.querySelector(".arrete-video video"), boite = zone.querySelector(".arrete-video");
+      const fermerVideo = () => { video.pause(); boite.classList.add("cache"); };
+      boite.querySelector(".fermer-video").onclick = () => { son("clic"); fermerVideo(); };
       zone.querySelectorAll(".arrete").forEach((b) => {
         const a = C.arretes[b.dataset.i];
         media(a.image).then((u) => (b.querySelector("img").src = u)).catch(() => b.classList.add("sans-photo"));
         b.onclick = () => {
           son("clic");
           if (a.video) {
+            zone.querySelector(".deposition").classList.add("cache");
             boite.classList.remove("cache");
             boite.querySelector(".etat-machine").textContent = "";
             media(a.video).then((u) => { video.src = u; video.play().catch(() => {}); })
               .catch(() => (boite.querySelector(".etat-machine").textContent = "Signal perdu… (vidéo manquante)"));
             boite.scrollIntoView({ behavior: "smooth", block: "center" });
           } else {
+            fermerVideo();   // un autre portrait referme la vidéo
             b.classList.toggle("retourne");
             const dep = zone.querySelector(".deposition");
             if (b.classList.contains("retourne")) {

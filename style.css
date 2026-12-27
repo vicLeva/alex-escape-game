@@ -421,3 +421,4 @@ img.agrandissable { cursor: zoom-in; }
 .fin-pied { margin-top: 28px; padding-top: 12px; border-top: 1px dashed #b9a37a; text-align: center; font-size: .78rem; color: #7a6646; }
 .fin-pied p { margin: 6px 0 0; }
 .fin-pied .lien-discret { font-size: .85rem; margin: 0 auto; }
+.fermer-video { display: block; margin: 8px auto 0; }
