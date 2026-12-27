@@ -260,6 +260,7 @@ form .btn-principal { flex-basis: 100%; }
 .carte-visite { display: flex; gap: 12px; align-items: center; margin: 12px auto; max-width: 340px; padding: 10px; background: #fbf6ea; border: 1px solid var(--encre-douce); box-shadow: 0 4px 10px rgba(0, 0, 0, .25); transform: rotate(-1.5deg); text-align: left; }
 .cv-facade { flex: none; width: 96px; height: 120px; background: var(--papier-fonce) center/cover; border: 1px solid var(--encre-douce); display: grid; place-items: center; font-size: .7rem; text-align: center; color: var(--encre-douce); padding: 4px; }
 .cv-texte { font-size: .85rem; letter-spacing: .05em; }
+.cv-note { display: block; margin-top: 8px; font: italic .9rem "Segoe Print", "Comic Sans MS", cursive; letter-spacing: 0; color: #1f3b6e; transform: rotate(-2deg); }
 #lecteur-fin { margin-top: 8px; }
 
 /* ---------- Boutons du haut : lettre, pause, remise à zéro ---------- */
