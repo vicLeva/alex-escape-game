@@ -48,6 +48,7 @@
   function jeu() {
   document.getElementById("chargement").remove();
   const C = window.CONFIG;
+  marquerCartes(C);
   const CLE = "amore-etat-v3";
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
@@ -106,15 +107,12 @@
 
   // ---------- Écrans & chrono ----------
   const afficher = (id) => $$(".ecran").forEach((e) => e.classList.toggle("cache", e.id !== id));
-  const restantMs = () => C.dureeMinutes * 60000
-    - ((etat.fin || etat.pause || Date.now()) - etat.debut - etat.pauseTotal)
-    - etat.penalites * 60000;
+  // chrono qui monte : temps écoulé (hors pauses) + pénalités
+  const ecouleMs = () => ((etat.fin || etat.pause || Date.now()) - etat.debut - etat.pauseTotal)
+    + etat.penalites * 60000;
 
   function tick() {
-    const r = restantMs(), el = $("#chrono");
-    el.textContent = fmtMs(r);
-    el.classList.toggle("depasse", r < 0);
-    el.classList.toggle("urgent", r >= 0 && r < 5 * 60000);
+    $("#chrono").textContent = fmtMs(ecouleMs());
   }
   setInterval(() => { if (etat.debut && !etat.fin && !etat.pause) tick(); }, 250);
 
@@ -210,6 +208,9 @@
     [{ texte: "Annuler", classe: "btn", action: fermerModale },
      { texte: "Tout effacer", classe: "btn-principal danger", action: () => { localStorage.removeItem(CLE); location.href = location.pathname; } }]);
 
+  // bouton discret en bas du rapport final : même confirmation que ↺
+  $("#btn-recommencer").onclick = () => $("#btn-reset").onclick();
+
   // ---------- Menu ----------
   let arreterMachine = () => {};
   function ouvrirPanneau(nom) {
@@ -235,7 +236,7 @@
     if (!cad) { zone.innerHTML = msg("neutre", `Aucun cadenas sur la carte ${esc(carte)}.`); return; }
     if (norm(cad.code) === saisie) return resoudre(carte, cad, zone);
     penaliser();
-    zone.innerHTML = msg("erreur", `Code erroné. Pénalité : −${C.penaliteMinutes} minutes.`);
+    zone.innerHTML = msg("erreur", `Code erroné. Pénalité : +${C.penaliteMinutes} minutes.`);
   };
 
   function penaliser() {
@@ -309,7 +310,7 @@
         etat.leurresVus = etat.leurresVus || [];
         if (!etat.leurresVus.includes(carte)) {
           etat.leurresVus.push(carte); penaliser();
-          amende = msg("erreur", `Fausse piste : vous avez perdu du temps. Pénalité : −${C.penaliteMinutes} minutes.`);
+          amende = msg("erreur", `Fausse piste : vous avez perdu du temps. Pénalité : +${C.penaliteMinutes} minutes.`);
         }
       }
       zone.innerHTML = amende + `
@@ -317,7 +318,7 @@
           <p class="machine-titre">🔎 ${esc(m.titre || "")}</p>
           <p>${m.texte || ""}</p>
           ${m.facades ? `<div class="zoom-facades">${m.facades.map((f) => `
-            <figure class="zoom-facade"><img alt="" data-media="${f.image}"><figcaption>${esc(f.numero)}</figcaption></figure>`).join("")}
+            <figure class="zoom-facade"><img class="agrandissable" alt="" data-media="${f.image}"><figcaption>${esc(f.numero)}</figcaption></figure>`).join("")}
           </div>` : ""}
         </div>`;
       afficherImages(zone);
@@ -355,7 +356,20 @@
             b.classList.toggle("retourne");
             const dep = zone.querySelector(".deposition");
             if (b.classList.contains("retourne")) {
-              dep.innerHTML = `<p class="deposition-nom">Déposition de ${esc(a.nom)}</p><p>${a.texte || ""}</p>`;
+              // déposition en plusieurs pages (a.pages) ou d'un bloc (a.texte) ; on repart toujours de la page 1
+              const pages = a.pages || [a.texte || ""];
+              const page = (p) => {
+                const fin = p === pages.length - 1;
+                dep.innerHTML = `<p class="deposition-nom">Déposition de ${esc(a.nom)}</p>
+                  <div class="deposition-page">${pages[p]}</div>
+                  ${pages.length > 1 ? `<div class="deposition-nav">
+                    <button class="btn-page" data-p="${p - 1}" ${p === 0 ? "disabled" : ""}>‹ Page précédente</button>
+                    <span class="deposition-folio">${fin ? "Fin de la déposition" : "Page " + (p + 1)}</span>
+                    <button class="btn-page" data-p="${p + 1}" ${fin ? "disabled" : ""}>Page suivante ›</button>
+                  </div>` : ""}`;
+                dep.querySelectorAll(".btn-page").forEach((x) => (x.onclick = () => { son("clic"); page(+x.dataset.p); }));
+              };
+              page(0);
               dep.classList.remove("cache");
               dep.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
@@ -448,6 +462,7 @@
     $("#lecteur-titre").textContent = k.titre + (k.sousTitre ? " — " + k.sousTitre : "");
     $("#lecteur-erreur").textContent = "";
     rendreFinCassette();
+    rendrePieceJointe();
     majCompteur(); rendreCassettes();
   }
 
@@ -493,17 +508,24 @@
     });
   }
 
-  // ---------- Photos jointes (📎) et visionneuse plein écran ----------
-  $("#form-photo").onsubmit = (e) => {
-    e.preventDefault();
-    const carte = normCarte($("#photo-carte").value), zone = $("#photo-resultat");
-    const p = (C.photos || {})[carte];
-    if (!p) { zone.innerHTML = msg("neutre", `Pas de photo jointe à la carte ${esc(carte)}.`); return; }
-    zone.innerHTML = `<p class="photo-titre">Carte ${esc(carte)} · ${esc(p.titre)}</p>
-      <div class="photo-grille">${p.images.map((i) => `<img class="agrandissable" alt="" data-media="${i}">`).join("")}</div>
-      <p class="msg-discret">Touchez une photo pour l'afficher en plein écran.</p>`;
-    afficherImages(zone);
-  };
+  // ---------- Pièce jointe de la cassette (📎 scène de crime) et visionneuse plein écran ----------
+  function rendrePieceJointe() {
+    const zone = $("#piece-jointe"), k = C.cassettes[courante], p = k && k.photo && (C.photos || {})[k.photo];
+    zone.classList.toggle("cache", !p);
+    if (!p) { zone.innerHTML = ""; return; }
+    zone.innerHTML = `<button class="btn-jointe" id="btn-jointe"><span class="trombone-ico">📎</span>
+        <span><b>Scène de crime</b><br><span class="petit">${esc(p.titre)} · voir en grand</span></span></button>
+      <div id="jointe-photos" class="cache"></div>`;
+    $("#btn-jointe").onclick = () => {
+      const d = $("#jointe-photos");
+      if (!d.innerHTML) {
+        d.innerHTML = `<div class="photo-grille">${p.images.map((i) => `<img class="agrandissable" alt="" data-media="${i}">`).join("")}</div>
+          <p class="msg-discret">Touchez une photo pour l'afficher en plein écran.</p>`;
+        afficherImages(d);
+      }
+      d.classList.toggle("cache");
+    };
+  }
   document.addEventListener("click", (e) => {
     const img = e.target.closest("img.agrandissable");
     if (!img || !img.src) return;
@@ -619,14 +641,19 @@
   // ---------- Fin : épilogue puis rapport ----------
   function finir() {
     audio.pause(); arreterMachine();
-    const r = restantMs();
+    const t = ecouleMs(), minutes = t / 60000;
     const nbIndices = Object.values(etat.indicesVus).reduce((a, b) => a + b, 0);
-    let etoiles = 5 - (r < 0 ? 2 : 0) - Math.floor(nbIndices / 3) - Math.floor(etat.erreurs / 3);
-    etoiles = Math.max(1, Math.min(5, etoiles));
-    $("#fin-temps").textContent = r >= 0 ? fmtMs(r) + " restantes" : "Dépassé de " + fmtMs(r).slice(1);
+    const V = C.verdicts || [];
+    const ici = Math.max(0, V.findIndex((v) => minutes <= v.jusqua));
+    $("#fin-temps").textContent = fmtMs(t) + (etat.penalites ? ` (dont ${etat.penalites} min de pénalités)` : "");
     $("#fin-indices").textContent = nbIndices;
     $("#fin-erreurs").textContent = etat.erreurs;
-    $("#fin-etoiles").textContent = "★".repeat(etoiles) + "☆".repeat(5 - etoiles);
+    // l'échelle entière, avec sa position dedans
+    $("#fin-echelle").innerHTML = V.map((v, i) => {
+      const de = i ? V[i - 1].jusqua : 0;
+      const tranche = v.jusqua === Infinity ? `plus de ${de} min` : i ? `${de} à ${v.jusqua} min` : `moins de ${v.jusqua} min`;
+      return `<li class="${i === ici ? "ici" : ""}"><span class="tranche">${tranche}</span><span class="verdict">${esc(v.texte)}</span>${i === ici ? `<span class="vous">◀ vous</span>` : ""}</li>`;
+    }).join("");
     afficher("ecran-fin");
     ecrireEpilogue(etat.epilogueVu);
   }
@@ -681,3 +708,16 @@
   else afficher("ecran-intro");
   }
 })();
+
+// Numéros de carte cités dans les textes du jeu → pastille ronde (« carte 22 », « carte <b>22</b> », « (93) »)
+function marquerCartes(o) {
+  const rond = (n) => `<span class="num-carte">${n}</span>`;
+  const liste = /(cartes?\s*)((?:<b>)?\d{1,2}(?:<\/b>)?(?:\s*(?:,|et)\s*(?:<b>)?\d{1,2}(?:<\/b>)?)*)(?![\d\/])/g;
+  const marquer = (t) => t
+    .replace(liste, (m, mot, nums) => mot + nums.replace(/(?:<b>)?(\d{1,2})(?:<\/b>)?/g, (x, n) => rond(n)))
+    .replace(/\((?:<b>)?(\d{1,2})(?:<\/b>)?\)/g, (m, n) => rond(n));
+  for (const k in o) {
+    if (typeof o[k] === "string" && !/^(medias\/|fichier|image)/.test(o[k]) && k !== "code" && k !== "motDePasse") o[k] = marquer(o[k]);
+    else if (o[k] && typeof o[k] === "object") marquerCartes(o[k]);
+  }
+}

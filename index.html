@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <p id="chargement" class="chargement">Ouverture du dossier…</p>
@@ -42,7 +42,7 @@
           <button id="btn-pause" title="Mettre le chrono en pause" aria-label="Mettre le chrono en pause">⏸</button>
           <button id="btn-reset" title="Tout recommencer" aria-label="Tout recommencer">↺</button>
         </div>
-        <div id="chrono" class="chrono">--:--</div>
+        <div id="chrono" class="chrono">00:00</div>
       </div>
     </header>
 
@@ -102,15 +102,6 @@
       <h2>Pièces à conviction</h2>
       <ul id="liste-cassettes" class="liste-cassettes"></ul>
 
-      <div id="photos-jointes" class="photos-jointes">
-        <h3>📎 Photos jointes</h3>
-        <form id="form-photo" autocomplete="off">
-          <label class="champ">N° de carte<input id="photo-carte" inputmode="numeric" maxlength="4" required></label>
-          <button class="btn-principal">Voir en grand</button>
-        </form>
-        <div id="photo-resultat"></div>
-      </div>
-
       <div id="lecteur" class="lecteur cache">
         <div id="k7" class="k7">
           <div class="k7-etiquette" id="lecteur-titre"></div>
@@ -129,6 +120,8 @@
         <p id="lecteur-erreur" class="msg-discret"></p>
         <div id="lecteur-fin"></div>
       </div>
+
+      <div id="piece-jointe" class="piece-jointe cache"></div>
     </div>
 
     <div id="panneau-courrier" class="feuille panneau cache">
@@ -195,8 +188,13 @@
         <tr><th>Temps</th><td id="fin-temps"></td></tr>
         <tr><th>Indices consultés</th><td id="fin-indices"></td></tr>
         <tr><th>Erreurs</th><td id="fin-erreurs"></td></tr>
-        <tr><th>Évaluation</th><td id="fin-etoiles" class="etoiles"></td></tr>
       </table>
+      <h2 class="echelle-titre">Verdict</h2>
+      <ol id="fin-echelle" class="echelle"></ol>
+      <div class="fin-pied">
+        <button id="btn-recommencer" class="lien-discret">↺ Recommencer de zéro</button>
+        <p>Code de triche : chrono en pause (⏸), tapez <b>cheat</b> au clavier, d'affilée : tout se débloque.</p>
+      </div>
     </div>
   </section>
 </main>
@@ -212,6 +210,6 @@
 <div id="notif" class="notif cache" role="status"></div>
 <div id="visionneuse" class="visionneuse cache" role="dialog" aria-label="Photo en grand"><img alt=""></div>
 
-<script src="game.js?v=11"></script>
+<script src="game.js?v=15"></script>
 </body>
 </html>
