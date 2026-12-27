@@ -182,12 +182,12 @@
     Object.keys(C.cassettes).forEach((k) => { if (!etat.cassettes.includes(k)) etat.cassettes.push(k); });
     Object.keys(C.courriers).forEach((k) => { if (!etat.courriers.includes(k)) etat.courriers.push(k); });
     Object.keys(C.codes).forEach((k) => { if (!C.codes[k].fin && !etat.resolus.includes(k)) etat.resolus.push(k); });
-    etat.cesar = true;
+    etat.cesar = true; etat.triche = true;
     sauver(); son("ok");
-    rendreScelle(); majBadge(); rendreCassettes(); rendreCourrier();
+    rendreScelle(); majBadge(); rendreCassettes(); rendreCourrier(); rendreRaccourcis();
     const p = document.createElement("p");
     p.className = "centre triche-ok";
-    p.textContent = "🔓 Tout est débloqué : cassettes, courriers, César.";
+    p.textContent = "🔓 Tout est débloqué : cassettes, courriers, César, et un accès direct à chaque cadenas et chaque machine.";
     $("#modale-contenu").appendChild(p);
   }
   function reprendre() {
@@ -263,6 +263,26 @@
     }
   }
 
+  // ---------- Après la triche : accès direct à chaque cadenas et chaque machine ----------
+  function rendreRaccourcis() {
+    if (!etat.triche) return;
+    const bouton = (k, titre) => `<button class="btn-raccourci" data-k="${esc(k)}">${esc(k)}${titre ? ` · ${esc(titre)}` : ""}</button>`;
+    const tri = (a, b) => +a - +b;
+    const rc = $("#code-raccourcis"), rm = $("#machine-raccourcis");
+    rc.innerHTML = `<p class="petit">🔓 Accès direct :</p>` + Object.keys(C.codes).filter((k) => !C.codes[k].fin).sort(tri)
+      .map((k) => bouton(k)).join("");
+    rm.innerHTML = `<p class="petit">🔓 Accès direct :</p>` + Object.keys(C.machines).filter((k) => MACHINES[C.machines[k].type]).sort(tri)
+      .map((k) => bouton(k, C.machines[k].titre)).join("");
+    rc.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+      son("clic"); $("#code-carte").value = b.dataset.k; resoudre(b.dataset.k, C.codes[b.dataset.k], $("#code-resultat"));
+    }));
+    rm.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+      son("clic"); arreterMachine(); $("#machine-carte").value = b.dataset.k;
+      const m = C.machines[b.dataset.k]; MACHINES[m.type]($("#machine-resultat"), m, b.dataset.k);
+    }));
+    rc.classList.remove("cache"); rm.classList.remove("cache");
+  }
+
   // ---------- Indices ----------
   $("#form-indice").onsubmit = (e) => { e.preventDefault(); rendreIndices(normCarte($("#indice-carte").value)); };
 
@@ -306,7 +326,7 @@
     // Zoom sur un pâté de maisons du plan : façades numérotées (ou rien de suspect)
     zoom(zone, m, carte) {
       let amende = "";
-      if (m.leurre) {
+      if (m.leurre && !etat.triche) {
         etat.leurresVus = etat.leurresVus || [];
         if (!etat.leurresVus.includes(carte)) {
           etat.leurresVus.push(carte); penaliser();
@@ -708,6 +728,7 @@
   // ---------- Démarrage ----------
   rendreScelle();
   majBadge();
+  rendreRaccourcis();
   if (etat.fin) finir();
   else if (etat.debut) { afficher("ecran-jeu"); tick(); if (etat.pause) afficherPause(); }
   else afficher("ecran-intro");

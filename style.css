@@ -422,3 +422,8 @@ img.agrandissable { cursor: zoom-in; }
 .fin-pied p { margin: 6px 0 0; }
 .fin-pied .lien-discret { font-size: .85rem; margin: 0 auto; }
 .fermer-video { display: block; margin: 8px auto 0; }
+
+/* accès direct après la triche */
+.raccourcis { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; padding: 8px; border: 1px dashed var(--encre-douce); border-radius: 4px; }
+.raccourcis .petit { width: 100%; margin: 0 0 2px; }
+.btn-raccourci { font: inherit; font-size: .85rem; padding: 4px 9px; background: #fffaf0; color: var(--encre); border: 1px solid var(--encre-douce); border-radius: 4px; cursor: pointer; }
