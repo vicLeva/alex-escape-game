@@ -427,3 +427,14 @@ img.agrandissable { cursor: zoom-in; }
 .raccourcis { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; padding: 8px; border: 1px dashed var(--encre-douce); border-radius: 4px; }
 .raccourcis .petit { width: 100%; margin: 0 0 2px; }
 .btn-raccourci { font: inherit; font-size: .85rem; padding: 4px 9px; background: #fffaf0; color: var(--encre); border: 1px solid var(--encre-douce); border-radius: 4px; cursor: pointer; }
+
+/* photo souvenir de la fin : polaroid scotché qui tombe sur la feuille */
+.polaroid { position: relative; width: min(78%, 340px); margin: 28px auto 10px; padding: 12px 12px 0; background: #fdfbf5;
+  box-shadow: 0 10px 26px rgba(40, 25, 10, .35), 0 2px 4px rgba(40, 25, 10, .25); transform: rotate(-3deg);
+  animation: polaroid-tombe 1.1s cubic-bezier(.2, .9, .3, 1.15) both; }
+.polaroid::before { content: ""; position: absolute; top: -12px; left: 50%; width: 92px; height: 26px; margin-left: -46px;
+  background: rgba(235, 220, 170, .75); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); transform: rotate(2deg); }
+.polaroid img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; animation: polaroid-revele 2.4s ease-out .5s both; }
+.polaroid figcaption { padding: 10px 0 14px; text-align: center; font: italic 1.35rem "Segoe Print", "Comic Sans MS", cursive; color: #1f3b6e; }
+@keyframes polaroid-tombe { from { opacity: 0; transform: translateY(-40px) rotate(8deg) scale(1.08); } to { opacity: 1; transform: rotate(-3deg); } }
+@keyframes polaroid-revele { from { filter: sepia(1) brightness(1.6) contrast(.5); } to { filter: none; } }

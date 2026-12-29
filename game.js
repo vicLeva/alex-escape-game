@@ -683,6 +683,17 @@
     ecrireEpilogue(etat.epilogueVu);
   }
 
+  // la photo souvenir, posée comme un polaroid après le « Fine. »
+  function montrerPhotoFin() {
+    const f = C.photoFin, fig = $("#photo-fin");
+    if (!f || !fig.classList.contains("cache")) return;
+    fig.querySelector("figcaption").textContent = f.legende || "";
+    media(f.image).then((u) => {
+      fig.querySelector("img").src = u;
+      fig.classList.remove("cache");
+    }).catch(() => {});
+  }
+
   function ecrireEpilogue(instantane) {
     const zone = $("#epilogue");
     zone.innerHTML = "";
@@ -700,6 +711,7 @@
       clearTimeout(minuteur);
       paras.forEach((p) => { p.el.textContent = p.texte; p.el.classList.remove("en-cours"); });
       $("#btn-passer").classList.add("cache");
+      montrerPhotoFin();
       $("#rapport").classList.remove("cache");
       if (!etat.epilogueVu) { etat.epilogueVu = true; sauver(); }
     };
